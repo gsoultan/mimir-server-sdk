@@ -62,6 +62,7 @@ the key in `$MIMIR_API_KEY`.
 | `client.Datasets` | `UploadCSV`, `UploadPhotos`, `UploadSounds`, `UploadBoxes`, `UploadText`, `Create` from a database query, a bucket or a template, with `TestQuery` and `TestBucket` to look first; get, refresh, check, delete |
 | `client.Training` | `Start`, `Wait` (with progress), get, list, cancel, resume, delete, `Compare` (runs side by side), `KeepLearning` (on an interval, optionally waiting for new rows) |
 | `client.Scorings` | `ScoreCSV`, `ScoreQuery` (on a schedule), `Create` from storage or a dataset; `Wait`, `Download` the results, run again, cancel, delete |
+| `client.Visits` | Plan visits: `Plan` routes for stops you send; `Simulate` a plan; `Create` or `PlanCSV` a saved plan, `Wait`, `Download` its visits; `Salesperson` and `Latest` for one salesperson's days; `Salespeople` (paged); run again, cancel, `SetRepeat`, `SetSchedule`, delete |
 | `client.Documents` | Collections of your files: `AddFile`, `WaitDocument`, `Search`, `Ask` and `AskText` with the passages cited |
 | `client.Benchmarks` | `Freeze` a test from a dataset, `Create` from test rows of your own, `Score` models, `WaitForScores`, `Leader`, get the leaderboard, list, delete |
 | `client.Webhooks` | create, update, delete, `SendTest`, `Deliveries` (paged), `Redeliver` |
@@ -142,6 +143,36 @@ The results have the rows' own columns, then `predicted`, `confidence`
 (or `suggestions` for a ranking model) and `problem`, which says why a row
 couldn't be answered. `ScoreQuery` scores a database query's rows, and
 with an interval of an hour or more scores them again on a schedule.
+
+## Planning visits
+
+`client.Visits` turns customers and salespeople into each salesperson's
+days: who they visit, in what order, and when they arrive. A visit model
+(such as one from the "Who to visit next" template) ranks the customers;
+without one, their `priority` column does. The customers need
+`customer_id`, `latitude`, `longitude` and the `salesperson_id` of one of
+the salespeople.
+
+```go
+people := []*mimirsdk.Salesperson{
+	{Id: "S-01", Name: "Andi", StartLatitude: -6.138, StartLongitude: 106.865, DayStartMinute: 8 * 60, DayEndMinute: 17 * 60, MaxVisits: 8},
+}
+p, err := client.Visits.PlanCSV(ctx, "Next week", modelID, customersCSV, people, 5, "Asia/Jakarta")
+p, err = client.Visits.Wait(ctx, p.GetId(), mimirsdk.VisitPlanWaitOptions{})
+
+// In a salesperson's app: their newest plan, by their id alone.
+mine, err := client.Visits.Latest(ctx, "S-01")
+for _, day := range mine.GetSalesperson().GetDays() {
+	for _, v := range day.GetVisits() {
+		fmt.Println(day.GetDate(), v.GetArriveMinute(), v.GetCustomer().GetName())
+	}
+}
+```
+
+A plan whose customers come from a database can be made again every
+morning with `SetSchedule(ctx, id, 6*time.Hour)`. The `webhook` package
+decodes `visit_plan.finished` and `visit_plan.failed` with
+`Event.VisitPlan`.
 
 ## Asking your documents
 
@@ -353,6 +384,7 @@ releases. Each release names the mimir-server release it is built against:
 
 | SDK | mimir-server |
 | --- | --- |
+| v0.4.x | v0.3.6 and later 0.3 releases |
 | v0.3.x | v0.3.1 and later 0.3 releases |
 | v0.2.x | v0.3.0 and later 0.3 releases |
 | v0.1.x | v0.1.3 |

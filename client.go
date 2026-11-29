@@ -37,6 +37,7 @@ type Client struct {
 	Templates  *TemplateService
 	Benchmarks *BenchmarkService
 	Scorings   *ScoringService
+	Visits     *VisitService
 	Documents  *DocumentService
 	SignIn     *SignInService
 }
@@ -59,6 +60,7 @@ type RawClients struct {
 	Templates  mimirv1connect.TemplateServiceClient
 	Benchmarks mimirv1connect.BenchmarkServiceClient
 	Scorings   mimirv1connect.ScoringServiceClient
+	Visits     mimirv1connect.VisitServiceClient
 	Documents  mimirv1connect.DocumentServiceClient
 	SignIn     mimirv1connect.SignInServiceClient
 }
@@ -99,6 +101,7 @@ func New(baseURL string, opts ...Option) (*Client, error) {
 		Templates:  mimirv1connect.NewTemplateServiceClient(h, base, copts...),
 		Benchmarks: mimirv1connect.NewBenchmarkServiceClient(h, base, copts...),
 		Scorings:   mimirv1connect.NewScoringServiceClient(h, base, copts...),
+		Visits:     mimirv1connect.NewVisitServiceClient(h, base, copts...),
 		Documents:  mimirv1connect.NewDocumentServiceClient(h, base, copts...),
 		SignIn:     mimirv1connect.NewSignInServiceClient(h, base, copts...),
 	}
@@ -120,6 +123,7 @@ func New(baseURL string, opts ...Option) (*Client, error) {
 		Templates:  &TemplateService{raw: raw.Templates},
 		Benchmarks: &BenchmarkService{raw: raw.Benchmarks},
 		Scorings:   &ScoringService{raw: raw.Scorings, dl: dl},
+		Visits:     &VisitService{raw: raw.Visits, dl: dl},
 		Documents:  &DocumentService{raw: raw.Documents},
 		SignIn:     &SignInService{raw: raw.SignIn},
 	}, nil

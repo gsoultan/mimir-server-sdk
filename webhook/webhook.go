@@ -54,9 +54,13 @@ const (
 	TrainingFailed   = "training.failed"
 	ScoringFinished  = "scoring.finished"
 	ScoringFailed    = "scoring.failed"
-	UserCreated      = "user.created"
-	UserDeleted      = "user.deleted"
-	Test             = "test"
+	// VisitPlanFinished and VisitPlanFailed are sent each time a visit
+	// plan is made, by hand or on its schedule.
+	VisitPlanFinished = "visit_plan.finished"
+	VisitPlanFailed   = "visit_plan.failed"
+	UserCreated       = "user.created"
+	UserDeleted       = "user.deleted"
+	Test              = "test"
 )
 
 // Reasons Verify turns a delivery down.
@@ -267,6 +271,28 @@ func (e *Event) Model() (*ModelEvent, error) {
 	return decode[ModelEvent](e, "model.")
 }
 
+// VisitPlanEvent is the data of visit_plan.finished and visit_plan.failed.
+type VisitPlanEvent struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// ModelID is the model that ranked the customers; empty when they were
+	// ranked by their priority column.
+	ModelID string `json:"model_id"`
+	// Status is "succeeded", "failed" or "cancelled".
+	Status string `json:"status"`
+	Error  string `json:"error"`
+	// StartDate and EndDate are the plan's first and last days, as
+	// YYYY-MM-DD.
+	StartDate   string `json:"start_date"`
+	EndDate     string `json:"end_date"`
+	Salespeople int64  `json:"salespeople"`
+	Visits      int64  `json:"visits"`
+	// Covered is the share, from 0 to 1, of the customers' likely orders
+	// the visits reach; NeedLook counts salespeople worth a look.
+	Covered  float64 `json:"covered"`
+	NeedLook int64   `json:"need_look"`
+}
+
 // Job decodes a training event's data.
 func (e *Event) Job() (*JobEvent, error) {
 	return decode[JobEvent](e, "training.")
@@ -275,6 +301,11 @@ func (e *Event) Job() (*JobEvent, error) {
 // Scoring decodes a scoring event's data.
 func (e *Event) Scoring() (*ScoringEvent, error) {
 	return decode[ScoringEvent](e, "scoring.")
+}
+
+// VisitPlan decodes a visit plan event's data.
+func (e *Event) VisitPlan() (*VisitPlanEvent, error) {
+	return decode[VisitPlanEvent](e, "visit_plan.")
 }
 
 // User decodes a user event's data.

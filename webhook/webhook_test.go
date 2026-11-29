@@ -121,6 +121,28 @@ func TestScoringEvent(t *testing.T) {
 	}
 }
 
+func TestVisitPlanEvent(t *testing.T) {
+	// The data as the server's visitPlanEvent builds it.
+	data := `{"id":"e5","type":"visit_plan.finished","time":"2026-11-30T06:01:00Z","data":{"id":"p1","name":"Every morning","model_id":"m1","status":"succeeded","error":"","start_date":"2026-11-30","end_date":"2026-12-05","salespeople":4,"visits":162,"covered":0.83,"need_look":1}}`
+	ev, err := webhook.Parse(secret, webhook.Sign(secret, time.Now(), []byte(data)), []byte(data), 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ev.Type != webhook.VisitPlanFinished {
+		t.Errorf("type = %q", ev.Type)
+	}
+	p, err := ev.VisitPlan()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.ID != "p1" || p.Visits != 162 || p.Salespeople != 4 || p.Covered != 0.83 || p.NeedLook != 1 || p.StartDate != "2026-11-30" {
+		t.Errorf("visit plan event = %+v", p)
+	}
+	if _, err := ev.Scoring(); err == nil {
+		t.Error("a visit plan event decoded as a scoring event")
+	}
+}
+
 func TestHandler(t *testing.T) {
 	var got *webhook.Event
 	fail := false
