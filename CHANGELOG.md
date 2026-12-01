@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (v0.4.0)
+
+Built against mimir-server v0.3.6.
+
+- `client.Visits` wraps Plan visits: `Plan` (routes for stops you send,
+  nothing saved), `Simulate`, `Create` and `PlanCSV`, `List`, `Get`,
+  `Wait` (returns a `*VisitPlanError` for a plan that failed or was
+  cancelled), `Download` (every visit as a CSV), `SalespeoplePage` and
+  `Salespeople` (paged, by area, search or need a look), `Salesperson`
+  and `Latest` (a salesperson's newest plan by their id alone), `Run`,
+  `Cancel`, `SetRepeat`, `SetSchedule` and `Delete`. The visit types are
+  re-exported, and `RawClients` has the `Visits` client.
+- The `webhook` package knows `visit_plan.finished` and
+  `visit_plan.failed`; `Event.VisitPlan` decodes them.
+
 ## v0.3.0
 
 Built against mimir-server v0.3.1. Every call the server offers to people

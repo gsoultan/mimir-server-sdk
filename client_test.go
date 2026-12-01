@@ -39,6 +39,7 @@ type fake struct {
 	mimirv1connect.UnimplementedAuthServiceHandler
 	mimirv1connect.UnimplementedSignInServiceHandler
 	mimirv1connect.UnimplementedSettingsServiceHandler
+	mimirv1connect.UnimplementedVisitServiceHandler
 
 	mu      sync.Mutex
 	headers []http.Header
@@ -60,6 +61,11 @@ type fake struct {
 	overview    func(req *mimirv1.ExplainModelRequest) (*mimirv1.ExplainModelResponse, error)
 	upload      http.Handler
 	getScoring  func(n int) (*mimirv1.GetScoringResponse, error)
+	getPlan     func(n int) (*mimirv1.GetVisitPlanResponse, error)
+	planPeople  func(req *mimirv1.ListPlanSalespeopleRequest) (*mimirv1.ListPlanSalespeopleResponse, error)
+	salesperson func(req *mimirv1.GetSalespersonPlanRequest) (*mimirv1.GetSalespersonPlanResponse, error)
+	setRepeat   func(req *mimirv1.SetVisitPlanRepeatRequest) (*mimirv1.SetVisitPlanRepeatResponse, error)
+	visitsCSV   http.Handler
 	results     http.Handler
 	getDocument func(n int) (*mimirv1.GetDocumentResponse, error)
 	ask         func(req *mimirv1.AskRequest, send func(*mimirv1.AskResponse) error) error
@@ -198,11 +204,15 @@ func start(t *testing.T, f *fake, opts ...mimirsdk.Option) *mimirsdk.Client {
 	mux.Handle(mimirv1connect.NewAuthServiceHandler(f))
 	mux.Handle(mimirv1connect.NewSignInServiceHandler(f))
 	mux.Handle(mimirv1connect.NewSettingsServiceHandler(f))
+	mux.Handle(mimirv1connect.NewVisitServiceHandler(f))
 	if f.backup != nil {
 		mux.Handle("GET /api/backup", f.backup)
 	}
 	if f.results != nil {
 		mux.Handle("GET /api/scorings/{id}/results", f.results)
+	}
+	if f.visitsCSV != nil {
+		mux.Handle("GET /api/visit-plans/{id}/visits.csv", f.visitsCSV)
 	}
 	if f.upload != nil {
 		mux.Handle("POST /api/uploads", f.upload)
