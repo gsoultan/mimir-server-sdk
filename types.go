@@ -34,6 +34,7 @@ type (
 	Connection                 = mimirv1.Connection
 	JobStatus                  = mimirv1.JobStatus
 	TrainingSettings           = mimirv1.TrainingSettings
+	DayOff                     = mimirv1.DayOff
 	Layer                      = mimirv1.Layer
 	EpochResult                = mimirv1.EpochResult
 	Job                        = mimirv1.Job
@@ -146,6 +147,18 @@ type (
 	CloudGpuChoice             = mimirv1.CloudGpuChoice
 	GetCloudGpuResponse        = mimirv1.GetCloudGpuResponse
 	UpdateCloudGpuRequest      = mimirv1.UpdateCloudGpuRequest
+)
+
+// DaysOffFrom values for VisitPlanSettings.DaysOffFrom: where a plan's
+// dates off come from, on top of SkipWeekdays. Empty is none.
+const (
+	// DaysOffFromForecast reads the days-off list of the plan's ForecastId.
+	DaysOffFromForecast = "forecast"
+	// DaysOffFromQuery runs DaysOffQuery on the customers' connection each
+	// time the plan is made.
+	DaysOffFromQuery = "query"
+	// DaysOffFromUpload reads DaysOffCsv.
+	DaysOffFromUpload = "upload"
 )
 
 // Role values.

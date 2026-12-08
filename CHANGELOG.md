@@ -2,7 +2,16 @@
 
 ## Unreleased (v0.4.0)
 
-Built against mimir-server v0.3.6.
+Built against mimir-server v0.4.2.
+
+- Days off: a forecast over time can learn around holidays.
+  `TrainingSettings.DaysOff` (a list of `DayOff`: date, optional end date
+  and name) or `DaysOffCsv` go with a training job, and
+  `Architecture.DaysOff` says which model types read them. Visit plans
+  take dates off with `VisitPlanSettings.DaysOffFrom` (the new
+  `DaysOffFromForecast`, `DaysOffFromQuery` and `DaysOffFromUpload`
+  values), `DaysOffQuery` or `DaysOffCsv`; a plan and each salesperson in
+  it report the days off kept clear and their working days.
 
 - `client.Visits` wraps Plan visits: `Plan` (routes for stops you send,
   nothing saved), `Simulate`, `Create` and `PlanCSV`, `List`, `Get`,
